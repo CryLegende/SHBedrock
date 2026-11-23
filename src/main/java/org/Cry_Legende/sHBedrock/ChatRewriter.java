@@ -79,17 +79,25 @@ final class ChatRewriter {
         if (packet.isOverlay()) return;
         Component message = packet.getMessage();
         if (message == null) return;
+        Component original = message;
+        if (plugin.settings().emojis()) message = Emojis.adapt(message);
 
         List<Clickable> clickables = new ArrayList<>();
         collect(message, clickables);
-        if (clickables.isEmpty()) return;
+        if (clickables.isEmpty()) {
+            if (message != original) {
+                packet.setMessage(message);
+                event.markForReEncode(true);
+            }
+            return;
+        }
 
         SHBedrock.Settings s = plugin.settings();
         String plain = PlainTextComponentSerializer.plainText().serialize(message);
         String visible = normalise(plain);
 
         Component rewritten = rewrite(message, visible, new HashSet<>(), s);
-        if (rewritten != message) {
+        if (rewritten != original) {
             packet.setMessage(rewritten);
             event.markForReEncode(true);
         }
@@ -106,8 +114,9 @@ final class ChatRewriter {
         Seen seen = lastRequest.get(player.getUniqueId());
         if (seen != null && seen.text().equals(plain) && now - seen.at() < s.dedupMillis()) return;
         lastRequest.put(player.getUniqueId(), new Seen(plain, now));
+        Component shown = message;
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline()) player.showDialog(dialog(message, choices, s));
+            if (player.isOnline()) player.showDialog(dialog(shown, choices, s));
         });
     }
 

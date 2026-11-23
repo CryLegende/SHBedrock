@@ -30,7 +30,7 @@ public final class SHBedrock extends JavaPlugin {
 
     record Settings(String prefix, Set<String> testNames, boolean showCommands, boolean showLinks, TextColor color,
                     boolean requestDialog, Component dialogTitle, Component closeLabel, List<Pattern> requestCommands,
-                    long dedupMillis) {
+                    long dedupMillis, boolean emojis) {
     }
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
@@ -38,6 +38,7 @@ public final class SHBedrock extends JavaPlugin {
     private volatile Settings settings;
     private YamlConfiguration messages;
     private ChatRewriter chat;
+    private TextPackets texts;
 
     @Override
     public void onEnable() {
@@ -47,11 +48,14 @@ public final class SHBedrock extends JavaPlugin {
         if (error != null) getLogger().severe("Erreur dans " + error + " : valeurs par défaut utilisées");
         chat = new ChatRewriter(this);
         chat.register();
+        texts = new TextPackets(this);
+        texts.register();
     }
 
     @Override
     public void onDisable() {
         if (chat != null) chat.unregister();
+        if (texts != null) texts.unregister();
     }
 
     Settings settings() {
@@ -103,7 +107,8 @@ public final class SHBedrock extends JavaPlugin {
                 c.getBoolean("chat.montrer-commandes", true), c.getBoolean("chat.montrer-liens", true), color,
                 c.getBoolean("chat.fenetre-demandes.actif", true),
                 message("fenetre-titre"), message("fenetre-fermer"),
-                List.copyOf(patterns), c.getLong("chat.fenetre-demandes.anti-doublon-ms", 3000));
+                List.copyOf(patterns), c.getLong("chat.fenetre-demandes.anti-doublon-ms", 3000),
+                c.getBoolean("emojis.actif", true));
         return null;
     }
 

@@ -35,3 +35,9 @@ chat:
       - '^/?(is|island) (accept|join|deny)\b'
     # Le même message reçu deux fois de suite dans ce délai (millisecondes) n'ouvre qu'une fenêtre.
     anti-doublon-ms: 3000
+
+emojis:
+  # Bedrock n'a aucun caractère au-delà de U+FFFF : un émoji s'affiche en « ? ». Le pack Bedrock du serveur dessine les
+  # émojis U+1F000 à U+1FAFF dans la zone privée (U+E200 et suivants) ; chaque émoji envoyé à un joueur Bedrock (chat,
+  # titres, scoreboard, barres de boss, noms flottants, menus) est remplacé par son caractère privé.
+  actif: true

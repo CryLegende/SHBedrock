@@ -12,6 +12,10 @@ Bedrock ne peut pas cliquer dans le chat. Pour un joueur Bedrock seulement, chaq
 - un lien est ajouté de la même façon : « clique ici (skyhand.fr/vote) » ;
 - une demande (TPA, duel, échange, invitation d'île : expressions dans `config.yml`) ouvre aussi une fenêtre avec un bouton par choix, que Geyser montre en formulaire Bedrock.
 
+## Émojis
+
+Bedrock n'a aucun caractère au-delà de U+FFFF : un émoji s'affiche en « ? ». Le pack Bedrock du serveur (SkyHandBedrock) dessine les émojis U+1F000 à U+1FAFF dans la zone privée U+E200 et suivants. Pour un joueur Bedrock, chaque émoji du chat, des titres, de la barre d'action, des barres de boss, du scoreboard, des noms flottants et des menus est remplacé par son caractère privé.
+
 Les joueurs Java reçoivent le message d'origine. Aucun autre plugin n'a besoin d'être modifié.
 
 ## Commandes et permissions
