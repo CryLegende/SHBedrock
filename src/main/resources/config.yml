@@ -1,0 +1,37 @@
+# SHBedrock
+# Adapte aux joueurs Bedrock (Geyser) ce que le client Java fait seul.
+# Un joueur Bedrock ne peut pas cliquer dans le chat : ses messages sont réécrits juste avant l'envoi, pour lui seul.
+# Les autres joueurs reçoivent le message d'origine.
+#
+# Commandes :
+#   /shbedrock reload   relit config.yml et messages.yml
+# Permissions :
+#   shbedrock.admin          toutes les commandes (op)
+#   shbedrock.admin.reload   /shbedrock reload
+
+bedrock:
+  # Pseudo préfixé par Floodgate sur le proxy (un pseudo Java ne peut pas commencer par ce caractère).
+  # Un UUID de la forme 00000000-0000-0000-… (Floodgate) compte aussi.
+  prefixe: "."
+  # Pseudos traités comme Bedrock, pour tester avec un client Java.
+  noms-de-test: []
+
+chat:
+  # « [Accepter] » devient « [Accepter] (/tpaccept Pseudo) » quand le message ne montre pas déjà la commande.
+  montrer-commandes: true
+  # Même chose pour un lien : « Clique ici (skyhand.fr/vote) ».
+  montrer-liens: true
+  # Couleur de ce qui est ajouté : nom de couleur Minecraft ou #rrggbb.
+  couleur: gray
+
+  # Une demande à accepter ou refuser ouvre aussi une fenêtre avec un bouton par choix (formulaire sur Bedrock).
+  # Un message est une demande quand une de ses commandes cliquables correspond à une de ces expressions.
+  fenetre-demandes:
+    actif: true
+    commandes:
+      - '^/?(tpaccept|tpdeny|tpyes|tpno)\b'
+      - '^/?duel \S+$'
+      - '^/?trade (accept|deny)\b'
+      - '^/?(is|island) (accept|join|deny)\b'
+    # Le même message reçu deux fois de suite dans ce délai (millisecondes) n'ouvre qu'une fenêtre.
+    anti-doublon-ms: 3000

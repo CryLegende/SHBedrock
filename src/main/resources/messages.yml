@@ -1,0 +1,8 @@
+# Messages de SHBedrock (codes couleur &).
+
+fenetre-titre: "&6Demande"
+fenetre-fermer: "&7Plus tard"
+
+reload: "&8&l« &a&lSH &8&l» &7SHBedrock rechargé."
+reload-erreur: "&8&l« &c&lSH &8&l» &7Erreur dans &c%fichier%&7 : l'ancienne configuration est gardée."
+usage: "&8&l« &c&lSH &8&l» &7Usage : &c/shbedrock reload"
