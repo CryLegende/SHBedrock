@@ -1,8 +1,24 @@
+<div align="center">
+
+<img src="assets/logo.png" alt="SkyHand" width="140">
+
 # SHBedrock
 
-Plugin Paper (26.3) du serveur SkyHand. Il adapte aux joueurs Bedrock, qui jouent par [Geyser](https://geysermc.org), ce que le client Java fait seul.
+*Adapte aux joueurs Bedrock ce que le client Java fait seul (textes cliquables du chat, émojis).*
 
-Un joueur Bedrock est reconnu sans Floodgate sur le serveur de jeu : pseudo préfixé par Floodgate sur le proxy (`.` par défaut) ou UUID Floodgate (`00000000-0000-0000-…`).
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
+
+</div>
+
+---
+
+## Présentation
+
+Adapte aux joueurs Bedrock ce que le client Java fait seul (textes cliquables du chat, émojis).
+
+Les joueurs Bedrock jouent par [Geyser](https://geysermc.org). Un joueur Bedrock est reconnu sans Floodgate sur le serveur de jeu : pseudo préfixé par Floodgate sur le proxy (`.` par défaut) ou UUID Floodgate (`00000000-0000-0000-…`).
+
+Utilisé sur : **Opale · Lobby**.
 
 ## Chat cliquable
 
@@ -18,21 +34,49 @@ Bedrock n'a aucun caractère au-delà de U+FFFF : un émoji s'affiche en « ? »
 
 Les joueurs Java reçoivent le message d'origine. Aucun autre plugin n'a besoin d'être modifié.
 
-## Commandes et permissions
-
-| Commande | Permission | Effet |
-|---|---|---|
-| `/shbedrock reload` | `shbedrock.admin.reload` | relit `config.yml` et `messages.yml` |
-
-`shbedrock.admin` (op) donne toutes les commandes.
-
 ## Dépendances
 
-- Paper 26.3, Java 25
-- [packetevents](https://github.com/retrooper/packetevents) 2.14
+- Obligatoires : `packetevents`
 
-## Construire
+## Commandes
 
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/shbedrock reload` | — | Relit `config.yml` et `messages.yml`. | `shbedrock.admin.reload` |
+
+## Permissions
+
+| Permission | Description | Par défaut |
+|---|---|---|
+| `shbedrock.admin` | Toutes les commandes de SHBedrock. | `op` |
+| `shbedrock.admin.reload` | /shbedrock reload | `op` |
+
+## Configuration
+
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
+
+<pre>
+plugins/SHBedrock/
+├── <a href="src/main/resources/config.yml">config.yml</a>   reconnaissance des joueurs Bedrock, chat cliquable, émojis
+└── <a href="src/main/resources/messages.yml">messages.yml</a>   messages du plugin
+</pre>
+
+## Compilation
+
+Java 25 et Maven :
+
+```bash
+mvn clean package
 ```
-mvn package
-```
+
+Le jar est généré dans `target/`.
+
+packetevents (2.14) vient du dépôt CodeMC.
+
+---
+
+<div align="center">
+
+<sub>Développé par <b>Cry_Legende</b> pour le serveur <b>SkyHand</b> · Tous droits réservés</sub>
+
+</div>
