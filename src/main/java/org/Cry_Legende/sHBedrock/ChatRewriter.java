@@ -139,7 +139,7 @@ final class ChatRewriter {
         if (value != null) {
             String hint = hint(click.action(), value, visible, s);
             if (hint == null || !added.add(hint)) return node;
-            Component extra = Component.text(" (" + hint + ")", Style.style(s.color())
+            Component extra = Component.text(s.hintFormat().replace("%ajout%", hint), Style.style(s.color())
                     .decoration(TextDecoration.BOLD, false).decoration(TextDecoration.ITALIC, false)
                     .decoration(TextDecoration.UNDERLINED, false));
             return Component.textOfChildren(node, extra);
@@ -175,7 +175,7 @@ final class ChatRewriter {
 
     private Dialog dialog(Component message, List<Clickable> choices, SHBedrock.Settings s) {
         DialogBase base = DialogBase.builder(s.dialogTitle())
-                .body(List.of(DialogBody.plainMessage(message, 300)))
+                .body(List.of(DialogBody.plainMessage(message, s.dialogTextWidth())))
                 .canCloseWithEscape(true).pause(false)
                 .afterAction(DialogBase.DialogAfterAction.CLOSE)
                 .build();
@@ -183,11 +183,11 @@ final class ChatRewriter {
         for (Clickable c : choices) {
             Component label = c.node().clickEvent(null).hoverEvent(null);
             if (normalise(PlainTextComponentSerializer.plainText().serialize(label)).isEmpty()) label = Component.text(command(c.value()));
-            buttons.add(ActionButton.builder(label).width(150)
+            buttons.add(ActionButton.builder(label).width(s.dialogButtonWidth())
                     .action(DialogAction.staticAction(ClickEvent.runCommand(command(c.value())))).build());
         }
-        DialogType type = DialogType.multiAction(buttons).columns(Math.min(2, buttons.size()))
-                .exitAction(ActionButton.builder(s.closeLabel()).width(150).build()).build();
+        DialogType type = DialogType.multiAction(buttons).columns(Math.min(s.dialogColumns(), buttons.size()))
+                .exitAction(ActionButton.builder(s.closeLabel()).width(s.dialogButtonWidth()).build()).build();
         return Dialog.create(f -> f.empty().base(base).type(type));
     }
 

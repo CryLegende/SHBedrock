@@ -3,6 +3,9 @@
 fenetre-titre: "&6Demande"
 fenetre-fermer: "&7Plus tard"
 
+# Ajouté après un texte cliquable du chat (couleur : chat.couleur de config.yml). %ajout% = la commande ou le lien.
+ajout-chat: " (%ajout%)"
+
 reload: "&8&l« &a&lSH &8&l» &7SHBedrock rechargé."
 reload-erreur: "&8&l« &c&lSH &8&l» &7Erreur dans &c%fichier%&7 : l'ancienne configuration est gardée."
 usage: "&8&l« &c&lSH &8&l» &7Usage : &c/shbedrock reload"

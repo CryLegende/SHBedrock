@@ -11,8 +11,9 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -30,7 +31,8 @@ public final class SHBedrock extends JavaPlugin {
 
     record Settings(String prefix, Set<String> testNames, boolean showCommands, boolean showLinks, TextColor color,
                     boolean requestDialog, Component dialogTitle, Component closeLabel, List<Pattern> requestCommands,
-                    long dedupMillis, boolean emojis) {
+                    long dedupMillis, int dialogTextWidth, int dialogButtonWidth, int dialogColumns, String hintFormat,
+                    boolean emojis) {
     }
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
@@ -42,8 +44,6 @@ public final class SHBedrock extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        if (!new File(getDataFolder(), "messages.yml").exists()) saveResource("messages.yml", false);
         String error = load();
         if (error != null) getLogger().severe("Erreur dans " + error + " : valeurs par défaut utilisées");
         chat = new ChatRewriter(this);
@@ -70,23 +70,27 @@ public final class SHBedrock extends JavaPlugin {
     }
 
     /**
-     * Relit config.yml et messages.yml. Un fichier illisible laisse l'ancienne configuration en place ; rend son nom,
-     * ou null si tout est lu.
+     * Relit config.yml et messages.yml, en y ajoutant les options nouvelles du jar. Un fichier illisible laisse
+     * l'ancienne configuration en place ; rend son nom, ou null si tout est lu. Au démarrage, il n'y a rien à garder :
+     * les valeurs du jar s'appliquent et le nom du fichier est rendu.
      */
     private String load() {
-        YamlConfiguration c = new YamlConfiguration();
-        YamlConfiguration m = new YamlConfiguration();
-        c.setDefaults(YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(getResource("config.yml"), java.nio.charset.StandardCharsets.UTF_8)));
-        m.setDefaults(YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(getResource("messages.yml"), java.nio.charset.StandardCharsets.UTF_8)));
+        String error = null;
+        YamlConfiguration c;
+        YamlConfiguration m;
         try {
-            c.load(new File(getDataFolder(), "config.yml"));
+            c = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
             if (settings != null) return "config.yml";
+            c = jarDefaults("config.yml");
+            error = "config.yml";
         }
         try {
-            m.load(new File(getDataFolder(), "messages.yml"));
+            m = FichierConfig.charger(this, "messages.yml");
         } catch (IOException | InvalidConfigurationException e) {
             if (messages != null) return "messages.yml";
+            m = jarDefaults("messages.yml");
+            error = error == null ? "messages.yml" : error;
         }
         messages = m;
 
@@ -108,19 +112,39 @@ public final class SHBedrock extends JavaPlugin {
                 c.getBoolean("chat.fenetre-demandes.actif", true),
                 message("fenetre-titre"), message("fenetre-fermer"),
                 List.copyOf(patterns), c.getLong("chat.fenetre-demandes.anti-doublon-ms", 3000),
+                width(c.getInt("chat.fenetre-demandes.largeur-texte", 300)),
+                width(c.getInt("chat.fenetre-demandes.largeur-boutons", 150)),
+                Math.max(1, c.getInt("chat.fenetre-demandes.colonnes", 2)), text("ajout-chat"),
                 c.getBoolean("emojis.actif", true));
-        return null;
+        return error;
+    }
+
+    // Les fenêtres refusent une largeur hors de 1 à 1024
+    private static int width(int value) {
+        return Math.max(1, Math.min(1024, value));
+    }
+
+    /** Fichier vide dont toutes les options prennent la valeur du jar. */
+    private YamlConfiguration jarDefaults(String name) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(name), StandardCharsets.UTF_8)));
+        return yaml;
+    }
+
+    private String text(String key) {
+        String text = messages.getString(key);
+        return text == null ? "" : text;
     }
 
     private Component message(String key) {
-        return LEGACY.deserialize(messages.getString(key, ""));
+        return LEGACY.deserialize(text(key));
     }
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, String @NotNull [] args) {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload") && sender.hasPermission("shbedrock.admin.reload")) {
             String error = load();
-            sender.sendMessage(error == null ? message("reload") : LEGACY.deserialize(messages.getString("reload-erreur", "").replace("%fichier%", error)));
+            sender.sendMessage(error == null ? message("reload") : LEGACY.deserialize(text("reload-erreur").replace("%fichier%", error)));
             return true;
         }
         sender.sendMessage(message("usage"));
