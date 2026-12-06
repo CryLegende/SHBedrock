@@ -1,7 +1,7 @@
 name: SHBedrock
 version: '${project.version}'
 main: org.Cry_Legende.sHBedrock.SHBedrock
-api-version: '1.20'
+api-version: '1.21'
 author: Cry_Legende
 description: Adapte aux joueurs Bedrock ce que le client Java fait seul (textes cliquables du chat, émojis).
 depend: [packetevents]
