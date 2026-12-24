@@ -4,6 +4,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -44,6 +46,7 @@ public final class SHBedrock extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Socle.demarrer(this);
         String error = load();
         if (error != null) getLogger().severe("Erreur dans " + error + " : valeurs par défaut utilisées");
         chat = new ChatRewriter(this);
