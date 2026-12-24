@@ -7,5 +7,6 @@ fenetre-fermer: "&7Plus tard"
 ajout-chat: " (%ajout%)"
 
 reload: "&8&l« &a&lSH &8&l» &7SHBedrock rechargé."
+# %fichier% = le fichier illisible, avec la ligne et le problème
 reload-erreur: "&8&l« &c&lSH &8&l» &7Erreur dans &c%fichier%&7 : l'ancienne configuration est gardée."
 usage: "&8&l« &c&lSH &8&l» &7Usage : &c/shbedrock reload"

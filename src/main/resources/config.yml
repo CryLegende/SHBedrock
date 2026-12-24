@@ -31,8 +31,9 @@ chat:
     commandes:
       - '^/?(tpaccept|tpdeny|tpyes|tpno)\b'
       - '^/?duel \S+$'
-      - '^/?trade (accept|deny)\b'
+      - '^/?echange (accepter|refuser)\b'
       - '^/?(is|island) (accept|join|deny)\b'
+      - '^/?money (payer|refuser)\b'
     # Le même message reçu deux fois de suite dans ce délai (millisecondes) n'ouvre qu'une fenêtre.
     anti-doublon-ms: 3000
     # Largeur du texte de la demande dans la fenêtre (1 à 1024).

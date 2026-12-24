@@ -42,7 +42,7 @@ Les joueurs Java reçoivent le message d'origine. Aucun autre plugin n'a besoin 
 
 | Commande | Alias | Description | Permission |
 |---|---|---|---|
-| `/shbedrock reload` | — | Relit `config.yml` et `messages.yml`. | `shbedrock.admin.reload` |
+| `/shbedrock reload` | — | Relit `config.yml` et `messages.yml`. Un fichier illisible laisse l'ancienne configuration en place, et le message dit la ligne à corriger. | `shbedrock.admin.reload` |
 
 ## Permissions
 
@@ -71,7 +71,7 @@ mvn clean package
 
 Le jar est généré dans `target/`.
 
-packetevents (2.14) vient du dépôt CodeMC.
+packetevents vient du dépôt CodeMC ; sa version est tenue par le pom commun des plugins SkyHand.
 
 ---
 
