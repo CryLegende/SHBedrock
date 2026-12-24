@@ -40,10 +40,10 @@ final class ChatRewriter {
 
     private final SHBedrock plugin;
     private PacketListenerCommon listener;
-    // Dernière demande montrée en fenêtre à chaque joueur, pour ne pas l'ouvrir deux fois
+    // Dernière demande montrée en fenêtre à chaque joueur, pour ne pas l'ouvrir deux fois ; oubliée passé le délai
     private final Map<UUID, Seen> lastRequest = new ConcurrentHashMap<>();
 
-    private record Seen(String text, long at) {
+    record Seen(String text, long at) {
     }
 
     private record Clickable(Component node, ClickEvent.Action action, String value) {
@@ -61,9 +61,9 @@ final class ChatRewriter {
                 if (event.getUser() == null || !plugin.isBedrock(event.getUser().getName(), event.getUser().getUUID())) return;
                 try {
                     handle(event);
-                } catch (RuntimeException e) {
+                } catch (RuntimeException | LinkageError e) {
                     // Le message part tel quel : mieux vaut un texte non adapté qu'un message perdu
-                    plugin.getLogger().warning("Message non adapté pour " + event.getUser().getName() + " : " + e);
+                    plugin.failed("Message non adapté pour " + event.getUser().getName(), e);
                 }
             }
         });
@@ -110,14 +110,20 @@ final class ChatRewriter {
         if (choices.isEmpty()) return;
         Object handle = event.getPlayer();
         if (!(handle instanceof Player player)) return;
-        long now = System.currentTimeMillis();
-        Seen seen = lastRequest.get(player.getUniqueId());
-        if (seen != null && seen.text().equals(plain) && now - seen.at() < s.dedupMillis()) return;
-        lastRequest.put(player.getUniqueId(), new Seen(plain, now));
+        if (alreadyShown(lastRequest, player.getUniqueId(), plain, System.currentTimeMillis(), s.dedupMillis())) return;
         Component shown = message;
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) player.showDialog(dialog(shown, choices, s));
         });
+    }
+
+    // Vrai si ce joueur vient de voir cette demande ; sinon elle est notée, et celles de tout le monde passées de délai sont oubliées
+    static boolean alreadyShown(Map<UUID, Seen> shown, UUID player, String text, long now, long delay) {
+        shown.values().removeIf(seen -> now - seen.at() >= delay);
+        Seen seen = shown.get(player);
+        if (seen != null && seen.text().equals(text)) return true;
+        shown.put(player, new Seen(text, now));
+        return false;
     }
 
     // Les textes cliquables du message ; un texte cliquable compte en entier, ses enfants avec lui

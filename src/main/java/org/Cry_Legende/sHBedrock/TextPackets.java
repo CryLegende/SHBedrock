@@ -49,8 +49,8 @@ final class TextPackets {
                 if (event.getUser() == null || !plugin.isBedrock(event.getUser().getName(), event.getUser().getUUID())) return;
                 try {
                     if (handle(event)) event.markForReEncode(true);
-                } catch (RuntimeException e) {
-                    plugin.getLogger().warning("Texte non adapté (" + event.getPacketType() + ") pour " + event.getUser().getName() + " : " + e);
+                } catch (RuntimeException | LinkageError e) {
+                    plugin.failed("Texte non adapté (" + event.getPacketType() + ") pour " + event.getUser().getName(), e);
                 }
             }
         });
